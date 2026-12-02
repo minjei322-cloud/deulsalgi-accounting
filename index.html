@@ -56,13 +56,17 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .filebtn{position:relative;display:inline-block;background:var(--blue,#1d4ed8);color:#fff;padding:10px 16px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;overflow:hidden;align-self:flex-start}
 .hidfile{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0}
 #printArea{display:none}
+@page{size:A4;margin:12mm}
 @media print{
   body *{visibility:hidden}
   #printArea,#printArea *{visibility:visible}
-  #printArea{display:block;position:absolute;left:0;top:0;width:100%;padding:12mm}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%;padding:0}
+  body.preview #printArea{position:absolute;left:0;top:0;width:100%;inset:auto;overflow:visible;padding:0;background:#fff}
   #printArea img{max-width:100%}
   .noprint{display:none!important}
-  .slip{page-break-inside:avoid}
+  .slip{page-break-inside:avoid;box-shadow:none!important}
+  .newslip{box-shadow:none!important}
+  body.preview #printArea .slip{max-width:none;margin:0 0 8mm}
 }
 /* ===== 가독성 중심 디자인 (전체 편집) ===== */
 html{-webkit-text-size-adjust:100%}
@@ -741,6 +745,7 @@ $('it_reset').onclick=()=>{ $('it_json').value=JSON.stringify(DEF_ITEMS,null,2);
 function renderBackup(){ $('bk_out').value=JSON.stringify(S); }
 function backupFileName(){ return `더불어살기_수입지출결의서_백업_${today()}.json`; }
 function downloadBackup(){
+  S.lastBackup=today(); persist();
   const t=JSON.stringify(S);
   const blob=new Blob([t],{type:'application/json;charset=utf-8'});
   const url=URL.createObjectURL(blob);
@@ -748,7 +753,6 @@ function downloadBackup(){
   a.href=url; a.download=backupFileName(); a.rel='noopener';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
-  S.lastBackup=today(); persist();
   $('bk_out').value=t;
   renderBackupNotice();
   flash('백업 파일을 저장했습니다. 다운로드 폴더를 확인하세요.');
