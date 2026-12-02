@@ -668,7 +668,7 @@ $('print_all').onclick=()=>{
   const u=$('p_unit').value, y=$('p_year').value;
   const label=u==='년'?y+'년':(u==='분기'?y+'년 '+$('p_q').value+'분기':y+'년 '+$('p_m').value+'월');
   let html='<div class="ptool"><button class="p" onclick="window.print()">인쇄 / PDF 저장</button><button class="s" onclick="closePreview()">닫기</button><span class="sub">'+esc(label)+' 결의서 '+L.length+'건을 한 번에 인쇄합니다. 증빙 사진과 고유번호증은 결의서별 "출력 보기"에서 인쇄하세요.</span></div>';
-  html+=L.slice().reverse().map(s=>'<div style="page-break-after:always">'+slipHTML(s)+'</div>').join('');
+  html+=L.slice().reverse().map((s,i)=>'<div style="'+(i?'page-break-before:always;':'')+'">'+slipHTML(s)+'</div>').join('');
   html+='<div class="sub">출력 프로그램 '+APP_VERSION+'</div>';
   $('printArea').innerHTML=html;
   document.body.classList.add('preview');
