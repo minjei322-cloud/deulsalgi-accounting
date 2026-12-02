@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>장기요양기관 수입·지출결의서 자동화 | 더불어살기</title>
+<meta name="description" content="장기요양기관 수입·지출결의서를 로그인 없이 바로 작성하는 무료 도구입니다. 결의번호 자동 부여, 통장별 잔액, 증빙 사진·PDF 첨부, 고유번호증 인쇄, 월·분기·년 집계, 백업 파일 저장까지 지원합니다.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#17283a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="더불어살기">
+<meta property="og:title" content="장기요양기관 수입·지출결의서 자동화 | 더불어살기">
+<meta property="og:description" content="수입·지출 결의서 작성, 통장별 잔액, 증빙 첨부, 월·분기·년 집계를 한 화면에서. 로그인 없이 무료로 사용하고 백업 파일로 보관하세요.">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317283a'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%236bcfc3' font-family='sans-serif'%3E%EB%8D%94%3C/text%3E%3C/svg%3E">
+<style>
+:root{--ink:#111827;--mut:#4b5563;--line:#dde1e8;--bg:#f3f5f9;--in:#1d4ed8;--out:#b42318;--ok:#067647;--card:#ffffff;--soft:#f9fafb;--navy:#17283a;--mint:#6bcfc3;--paper:#f0f5f6;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 18px}
+h1{font-size:18px;margin:0}
+.sub{color:var(--mut);font-size:12px;margin-top:4px}
+nav{display:flex;gap:6px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{padding:16px 18px;max-width:1100px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+input,select,textarea{font:inherit;padding:8px;border:1px solid #cfd4dc;border-radius:7px;color:var(--ink);background:#fff;width:100%}
+textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:12px}
+button.p{background:var(--in);color:#fff;border:0;padding:9px 14px;border-radius:8px;cursor:pointer}
+button.s{background:#fff;border:1px solid #cfd4dc;padding:6px 10px;border-radius:7px;cursor:pointer}
+button.d{background:#fff;color:var(--out);border:1px solid #f1c0bb;padding:6px 10px;border-radius:7px;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.in{color:var(--in)}.out{color:var(--out)}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:99px;background:#eef2f6}
+.slip{border:1.5px solid var(--ink);border-radius:6px;padding:14px;background:#fff;margin-bottom:10px}
+.slip h3{margin:0 0 8px;font-size:15px}
+.slip table td,.slip table th{border:1px solid var(--line)}
+.sign{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px;font-size:12px;text-align:center}
+.sign div{border:1px solid var(--line);padding:6px;height:44px}
+.hide{display:none!important}
+.kpi{font-size:20px;font-weight:700}
+#msg{color:var(--ok);font-size:12px}
+.warn{background:#fff8e6;border:1px solid #f3d37a;padding:10px;border-radius:8px;font-size:12px;color:#6b4e00;margin-bottom:12px}
+.pb{position:sticky;top:0;z-index:2}
+.ev{width:120px;font-size:11px}
+.ev img{width:120px;height:84px;object-fit:cover;border:1px solid var(--line);border-radius:6px;display:block}
+.ev .ph{height:84px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:#f2f4f7}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:9;max-width:92%;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.filebtn{position:relative;display:inline-block;background:var(--blue,#1d4ed8);color:#fff;padding:10px 16px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;overflow:hidden;align-self:flex-start}
+.hidfile{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0}
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%;padding:12mm}
+  #printArea img{max-width:100%}
+  .noprint{display:none!important}
+  .slip{page-break-inside:avoid}
+}
+/* ===== 가독성 중심 디자인 (전체 편집) ===== */
+html{-webkit-text-size-adjust:100%}
+body{font-size:16px;line-height:1.6;background:var(--bg);color:var(--ink);letter-spacing:-0.01em}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 20px 16px}
+h1{font-size:22px;font-weight:800;line-height:1.3}
+.sub{font-size:14px;color:var(--mut);margin-top:6px;line-height:1.6}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;gap:8px;box-shadow:0 2px 6px rgba(17,24,39,.04)}
+nav button{flex:1 1 auto;min-height:48px;padding:10px 14px;font-size:16px;font-weight:700;border-radius:12px;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+nav button.on{background:var(--in);border-color:var(--in);color:#fff}
+main{max-width:960px;margin:0 auto;padding:20px 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(17,24,39,.05)}
+.card > b{display:block;font-size:18px;font-weight:800;margin-bottom:4px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label{font-size:15px;font-weight:700;color:var(--ink);gap:6px}
+input,select,textarea{font-size:16px;padding:12px 14px;min-height:48px;border:1.5px solid #c4cad4;border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:3px solid #bfd3ff;border-color:var(--in)}
+textarea{min-height:110px;font-size:14px;line-height:1.6}
+button{font-family:inherit;cursor:pointer}
+button.p{min-height:50px;padding:12px 22px;font-size:17px;font-weight:800;border-radius:12px;background:var(--in);color:#fff;border:0;box-shadow:0 2px 6px rgba(29,78,216,.25)}
+button.s{min-height:44px;padding:10px 16px;font-size:15px;font-weight:700;border-radius:10px;background:#fff;color:var(--ink);border:1.5px solid #c4cad4}
+button.d{min-height:44px;padding:10px 16px;font-size:15px;font-weight:700;border-radius:10px;background:#fff;color:var(--out);border:1.5px solid #f2b8b5}
+.row{gap:10px}
+.tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:#eef2ff;color:#3730a3}
+.tag.out{background:#fef3f2;color:var(--out)}
+.kpi{font-size:26px;font-weight:800;margin-top:4px}
+.in{color:#1d4ed8}.out{color:var(--out)}
+#msg{font-size:15px;font-weight:700}
+.warn{font-size:15px;line-height:1.6;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:14px 16px;color:#78350f;margin-bottom:16px}
+/* 표 */
+table{background:var(--card);font-size:15px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);line-height:1.5}
+th{font-size:14px;font-weight:700;color:var(--mut);background:var(--soft)}
+td.n,th.n{font-variant-numeric:tabular-nums}
+/* 결의서 카드 */
+.slip{border:2px solid var(--ink);border-radius:14px;padding:20px;margin-bottom:16px;background:#fff}
+.slip h3{font-size:18px;font-weight:800;margin:0}
+.slip table th{width:72px;background:var(--soft)}
+.slip table td{font-size:16px}
+.sign{gap:0;margin-top:14px;font-size:14px;font-weight:700}
+.sign div{height:56px;padding:8px;border-radius:0}
+.ev{width:140px;font-size:13px;font-weight:600}
+.ev img{width:140px;height:100px;border-radius:10px}
+.ev .ph{height:100px;border-radius:10px;font-size:15px;font-weight:800;color:var(--mut)}
+.filebtn{font-size:16px;font-weight:800;padding:13px 20px;border-radius:12px;background:var(--in);box-shadow:0 2px 6px rgba(29,78,216,.25)}
+.toast{font-size:16px;font-weight:700;padding:14px 20px;border-radius:14px;bottom:28px}
+.pb{position:static;background:var(--card);border-radius:16px;margin-top:0}
+.pb label{min-width:120px;flex:1 1 120px}
+.seg{display:flex;gap:8px;margin-bottom:14px}
+.seg button{flex:1 1 0;min-height:52px;padding:10px 8px;font-size:16px;font-weight:800;border-radius:14px;border:1.5px solid #c4cad4;background:#fff;color:var(--ink)}
+.seg button.on{background:var(--in);border-color:var(--in);color:#fff;box-shadow:0 2px 6px rgba(29,78,216,.25)}
+/* ===== 시인성 강화 ===== */
+body{color:#000;font-size:17px}
+.card,.slip{color:#000}
+label{color:#000}
+.sub{color:#374151;font-size:15px}
+h1{color:#000}
+th{color:#111827;font-size:15px}
+td{color:#000}
+.kpi{font-size:30px}
+.card > b{font-size:20px;color:#000}
+.tag{font-size:14px;padding:5px 12px}
+.slip{border-width:3px;border-radius:16px;padding:22px}
+.slip.income{border-color:#1d4ed8}
+.slip.expense{border-color:#b42318}
+.slip.income h3{color:#1d4ed8}
+.slip.expense h3{color:#b42318}
+.slip h3{font-size:20px}
+.slip table td{font-size:17px;font-weight:600}
+.slip table th{color:#111827;font-size:15px}
+.slip .n b{font-size:22px}
+.seg button{font-size:17px;min-height:56px;border-width:2px}
+.seg button.on{box-shadow:0 0 0 3px #bfd3ff}
+.in{color:#1d4ed8;font-weight:800}
+.out{color:#b42318;font-weight:800}
+input,select,textarea{border-color:#6b7280}
+button.s,button.d{border-width:2px}
+/* ===== 출력 보기 화면 ===== */
+body.preview #printArea{display:block;position:fixed;inset:0;overflow:auto;background:#fff;z-index:20;padding:16px}
+body.preview #printArea .slip{max-width:760px;margin:0 auto 16px}
+#printArea .noprint{display:none!important}
+.ptool{position:sticky;top:0;background:#fff;padding:10px 0 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);margin-bottom:14px;z-index:2}
+.ptool .sub{flex-basis:100%;margin:0}
+.newslip{box-shadow:0 0 0 5px #fde68a}
+@media print{.ptool{display:none!important}}
+/* ===== 더불어살기 브랜드 · 안내 ===== */
+.brandbar{background:var(--navy);color:#fff;padding:20px 16px 18px;border-bottom:0}
+.brandbar .wrap{max-width:960px;margin:0 auto}
+.brandbar .brand{color:#92e6d9;font-weight:800;letter-spacing:.04em;margin:0 0 6px;font-size:15px}
+.brandbar h1{color:#fff;font-size:22px;font-weight:800;margin:0;line-height:1.35}
+.brandbar .sub{color:#dbe7ea;font-size:14px;margin-top:8px}
+.blinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.blinks a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:10px;font-weight:800;font-size:15px;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);color:#fff;background:transparent}
+.blinks a.kakao{background:#fee500;border-color:#e5cf00;color:#191600}
+.blinks a:hover{filter:brightness(.95)}
+.savebar{background:#e9f7f4;border-bottom:1px solid #bfe3da;padding:10px 16px}
+.savebar .wrap{max-width:960px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.savebar span{font-size:14px;font-weight:700;color:#135b52}
+.savebar button{min-height:44px;padding:9px 14px;font-size:15px;font-weight:800;border-radius:10px;border:1.5px solid #17796e;background:#fff;color:#135b52;cursor:pointer}
+.alert{border-radius:14px;padding:16px 18px;margin-bottom:16px;font-size:15px;line-height:1.6}
+.alert.red{background:#fef3f2;border:2px solid #f2b8b5;color:#7a271a}
+.alert.red b{color:#b42318}
+.alert.yellow{background:#fffbeb;border:2px solid #fcd34d;color:#713f12}
+.alert.neutral{background:#eef6f5;border:1.5px solid #bcdcd6;color:#134e4a}
+.alert .t{font-weight:800;margin:0 0 4px;font-size:16px}
+.alert p{margin:4px 0 0}
+.alert a{color:#0b5f56;font-weight:800}
+.howto{margin:0;padding-left:1.25em;font-size:15px;line-height:1.75}
+footer{background:#fff;border-top:1px solid var(--line);padding:24px 16px 34px;margin-top:10px}
+footer .wrap{max-width:960px;margin:0 auto}
+footer p{margin:6px 0;font-size:14px;color:#374151}
+footer .fbrand{color:var(--navy);font-weight:800;font-size:16px}
+footer .flinks{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+footer .flinks a{color:#0b5f56;font-weight:800;text-decoration:none;border-bottom:1px solid #8fc9bf;padding-bottom:1px}
+footer .fine{font-size:13px;color:#4b5563;line-height:1.65}
+/* 모바일 */
+@media (max-width:600px){
+  .brandbar{padding:16px 14px 16px}
+  .brandbar h1{font-size:20px}
+  .blinks a{flex:1 1 0;justify-content:center;font-size:14px;padding:10px 8px}
+  h1{font-size:20px}
+  nav{padding:10px 10px;gap:6px}
+  nav button{font-size:15px;min-height:46px;padding:8px 6px}
+  main{padding:16px 12px 60px}
+  .card{padding:16px}
+  .grid{grid-template-columns:1fr 1fr;gap:12px}
+  .grid > label:has(#f_desc),.grid > label:has(#f_party),.grid > label:has(#f_files){grid-column:1/-1}
+  .slip table th{width:60px}
+  .kpi{font-size:26px}
+  .savebar span{font-size:13px}
+  .savebar button{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="brandbar">
+  <div class="wrap">
+    <p class="brand">더불어살기</p>
+    <h1>장기요양기관 수입·지출결의서 자동화 <span class="tag" id="verTag" style="font-size:13px;vertical-align:middle;background:rgba(255,255,255,.15);color:#fff"></span></h1>
+    <div class="sub">수입·지출을 입력하면 결의번호 부여, 월·분기·년 집계, 통장별 잔액이 자동으로 계산됩니다. 로그인 없이 무료로 쓰시고, 입력 내용은 이 브라우저에만 저장됩니다.</div>
+    <div class="blinks">
+      <a class="kakao" href="https://pf.kakao.com/_xbDbxaX/chat" target="_blank" rel="noopener">카카오 채널 1:1 문의</a>
+      <a href="https://minjei322-cloud.github.io/deulsalgi-startup-docs/" target="_blank" rel="noopener">창업서류 생성기</a>
+    </div>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="input" class="on">입력</button>
+  <button data-tab="slips">결의서</button>
+  <button data-tab="summary">집계</button>
+  <button data-tab="settings">통장·관항목·백업</button>
+</nav>
+
+<div class="savebar">
+  <div class="wrap">
+    <span>입력 내용은 이 기기의 브라우저에만 저장됩니다. 주 1회 백업 파일을 받아 두세요.</span>
+    <button id="savebar_dl" type="button">백업 파일 저장 (.json)</button>
+  </div>
+</div>
+
+<main>
+
+<div id="inappWarn" class="alert red hide" role="alert"></div>
+
+<div class="card pb row hide" id="pbar">
+  <label>단위<select id="p_unit"><option>년</option><option>분기</option><option selected>월</option></select></label>
+  <label>연도<select id="p_year"></select></label>
+  <label id="p_q_wrap" class="hide">분기<select id="p_q"></select></label>
+  <label id="p_m_wrap">월<select id="p_m"></select></label>
+</div>
+
+<section id="t-input" class="tab">
+  <div id="bkNotice" class="warn hide"></div>
+  <div class="alert yellow">
+    <p class="t">카카오톡 안에서 열면 입력한 내용이 사라질 수 있습니다</p>
+    <p>휴대폰에서는 <b>삼성 인터넷·크롬·사파리</b> 같은 기본 브라우저로 열어 주세요. 카카오톡·인스타그램 등 앱 안의 창은 앱을 정리하면 저장 내용이 지워질 수 있습니다. 그럴 때를 대비해 <b>통장·관항목·백업</b> 탭이나 위쪽 <b>백업 파일 저장</b> 버튼으로 파일을 받아 두시면, 새 창에서 그 파일을 불러와 그대로 이어 쓸 수 있습니다.</p>
+  </div>
+  <details class="card">
+    <summary style="cursor:pointer;font-weight:800;font-size:17px">처음 쓰실 때 순서 (눌러서 펼치기)</summary>
+    <ol class="howto" style="margin-top:10px">
+      <li><b>통장·관항목·백업</b> 탭에서 우리 기관 통장(은행·계좌번호·기초잔액)을 먼저 등록합니다.</li>
+      <li><b>입력</b> 탭에서 수입 또는 지출을 골라 일자·금액·관·항·거래처·적요를 넣고, 증빙 사진이나 PDF를 붙인 뒤 <b>결의서 생성</b>을 누릅니다.</li>
+      <li><b>결의서</b> 탭에서 결의번호가 붙은 결의서를 확인하고 <b>출력 보기 → 인쇄 / PDF 저장</b>으로 출력합니다. 고유번호증을 등록해 두면 함께 인쇄됩니다.</li>
+      <li><b>집계</b> 탭에서 월·분기·년 단위 수입·지출과 통장별 잔액을 확인합니다.</li>
+      <li>작업이 끝나면 <b>백업 파일 저장 (.json)</b>을 눌러 파일을 보관합니다. 컴퓨터를 바꾸거나 창을 지웠을 때 이 파일로 복원합니다.</li>
+    </ol>
+  </details>
+  <div class="seg">
+    <button data-ft="income">수입결의서 작성</button>
+    <button data-ft="expense">지출결의서 작성</button>
+  </div>
+  <h2 id="f_title" style="font-size:20px;margin:0 0 12px"></h2>
+  <div class="card">
+    <div class="grid">
+      <label>구분<select id="f_type"><option value="income">수입</option><option value="expense" selected>지출</option></select></label>
+      <label>일자<input type="date" id="f_date"></label>
+      <label>통장<select id="f_acct"></select></label>
+      <label>금액(원)<input type="number" id="f_amt" min="0" step="1" inputmode="numeric"><span id="f_amt_kr" class="sub" style="font-weight:700;color:#1d4ed8"></span></label>
+      <label>관<select id="f_gwan"></select></label>
+      <label>항<select id="f_hang"></select></label>
+      <label>거래처<input id="f_party" maxlength="60"></label>
+      <label>적요<input id="f_desc" maxlength="120"></label>
+      <label>증빙 종류<select id="f_kind"><option>세금계산서</option><option>계산서</option><option>영수증</option><option>거래처 사업자등록증</option><option>기타</option></select></label>
+      <label>증빙 파일(이미지·PDF, 여러 개 가능)<span class="filebtn">파일 선택<input type="file" id="f_files" accept="image/*,application/pdf" multiple class="hidfile"></span><span id="f_fname" class="sub">선택한 파일 없음</span></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="p" id="f_save">결의서 생성</button>
+      <span id="msg"></span>
+    </div>
+  </div>
+  <div class="sub">통장이 없으면 설정 탭에서 먼저 등록하세요. 수입과 지출만 기록하며 통장 간 이체는 입력하지 않습니다.</div>
+</section>
+
+<section id="t-slips" class="tab hide">
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><b>결의서 목록 <span id="slipCount" class="tag"></span></b></div>
+    <textarea id="copybox" style="min-height:60px;margin-top:8px" placeholder="텍스트 복사를 누르면 여기에 표시됩니다"></textarea>
+  </div>
+  <div class="seg">
+    <button data-vt="all">전체 보기</button>
+    <button data-vt="income">수입결의서만</button>
+    <button data-vt="expense">지출결의서만</button>
+  </div>
+  <div class="sub" id="vtCount" style="margin:-6px 0 12px"></div>
+  <div class="row" style="margin-bottom:12px">
+    <button class="s" id="print_all">이 기간 결의서 전체 출력</button>
+    <span class="sub" style="margin:0">증빙 사진은 결의서별 '출력 보기'에서 인쇄됩니다.</span>
+  </div>
+  <div id="slipList"></div>
+</section>
+
+<section id="t-summary" class="tab hide">
+  <div id="kpi"></div>
+  <div class="card"><b>관항목별 집계</b>
+    <table id="sumTbl" style="margin-top:8px"></table>
+  </div>
+  <div class="card"><b>통장별 집계 (기간 내 수입·지출 / 현재 잔액)</b>
+    <table id="accTbl" style="margin-top:8px"></table>
+  </div>
+  <div id="brk"></div>
+</section>
+
+<section id="t-settings" class="tab hide">
+  <div class="warn">관항목은 장기요양기관 회계규칙 별표를 기준으로 한 기본안입니다. 현행 별표와 대조해 아래 JSON에서 수정하세요. 세부 목(目) 단위는 필요하면 항 이름에 추가해 사용하면 됩니다.</div>
+
+  <div class="card">
+    <b>통장 등록</b>
+    <div class="grid" style="margin-top:8px">
+      <label>은행명<input id="ac_bank"></label>
+      <label>계좌번호<input id="ac_no"></label>
+      <label>별칭(선택)<input id="ac_alias" placeholder="예: 운영비 통장"></label>
+      <label>기초잔액(원)<input type="number" id="ac_open" value="0" inputmode="numeric"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="p" id="ac_add">통장 추가</button></div>
+    <table style="margin-top:12px">
+      <thead><tr><th>은행</th><th>계좌번호</th><th>별칭</th><th class="n">기초잔액</th><th class="n">현재잔액</th><th></th></tr></thead>
+      <tbody id="accList"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <b>고유번호증 (우리 기관)</b>
+    <div class="sub">우리 기관의 고유번호증 사본입니다. 출력할 때 함께 인쇄됩니다. 이미지 또는 PDF, 1.5MB 이하. 거래처의 사업자등록증은 입력 화면의 증빙 종류에서 "거래처 사업자등록증"을 골라 결의서마다 첨부하세요.</div>
+    <div class="row" style="margin-top:8px">
+      <label class="filebtn">고유번호증 파일 선택<input type="file" id="biz_file" accept="image/*,application/pdf" class="hidfile"></label>
+      <button class="d" id="biz_del">삭제</button>
+    </div>
+    <div id="bizInfo" class="sub" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <b>관항목 설정 (JSON)</b>
+    <div class="sub">형식: {"income":{"관":["항",...]},"expense":{"관":["항",...]}}</div>
+    <textarea id="it_json" style="margin-top:8px;min-height:260px"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="p" id="it_save">관항목 저장</button>
+      <button class="s" id="it_reset">기본안 불러오기 (저장 전까지 미적용)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>백업 · 복원</b>
+    <div class="sub">입력한 결의서·통장·관항목·첨부 파일이 모두 하나의 파일에 담깁니다. 카카오톡 나에게 보내기, 메일, USB 등 안전한 곳에 보관하세요.</div>
+    <div class="row" style="margin-top:10px">
+      <button class="p" id="bk_dl">백업 파일 저장 (.json)</button>
+      <button class="s" id="bk_copy">백업 복사 (클립보드)</button>
+    </div>
+    <textarea id="bk_out" style="margin-top:8px;min-height:90px" placeholder="백업 복사 버튼을 누르면 여기에도 내용이 나타납니다"></textarea>
+    <div class="row" style="margin-top:10px">
+      <label class="filebtn">백업 파일 선택<input type="file" id="bk_file" accept=".json,application/json" class="hidfile"></label>
+      <span class="sub" style="margin:0">파일을 고르면 아래 칸에 내용이 들어갑니다.</span>
+    </div>
+    <textarea id="bk_in" style="margin-top:8px;min-height:90px" placeholder="백업 파일을 선택하거나 백업 내용을 붙여넣으세요"></textarea>
+    <div class="row" style="margin-top:8px"><button class="d" id="bk_go">불러오기 (현재 데이터 덮어쓰기)</button></div>
+    <div class="sub" style="margin-top:8px">복원하면 지금 이 브라우저에 있는 결의서·통장이 백업 파일의 내용으로 바뀝니다. 복원 직전 데이터는 브라우저에 한 번 따로 보관됩니다.</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="fbrand">더불어살기</p>
+    <p>노인장기요양기관 창업서류 작성교육 · 입지·시설 자문 · 개원 후 운영 지원</p>
+    <div class="flinks">
+      <a href="https://pf.kakao.com/_xbDbxaX/chat" target="_blank" rel="noopener">카카오 채널 1:1 문의</a>
+      <a href="https://minjei322-cloud.github.io/deulsalgi-startup-docs/" target="_blank" rel="noopener">창업서류 생성기</a>
+      <a href="#tabs">맨 위로</a>
+    </div>
+    <p class="fine">이 페이지는 수입·지출 결의서 서식 작성을 돕는 무료 도구입니다. 결의서의 작성·검토·승인과 회계 처리는 이용하시는 기관이 직접 하십니다. 금액과 계정과목의 최종 확인은 기관의 회계 담당과 장기요양기관 회계규칙에 따라 주세요.</p>
+    <p class="fine">입력값과 첨부 파일은 이 브라우저 안에만 저장되며 외부로 전송되지 않습니다. 브라우저 기록·저장 공간을 지우면 함께 사라지므로 백업 파일을 받아 두세요.</p>
+    <p class="fine">© 2026 더불어살기. All rights reserved. 본 페이지와 서식의 무단 전재·복제 및 상업적 재배포를 금합니다.</p>
+  </div>
+</footer>
+
+<div id="printArea"></div>
+<div id="toast" class="toast hide"></div>
+<script>
+const KEY='lt_ledger_v1';
+const TYPE_LABEL={income:'수입',expense:'지출'};
+const APP_VERSION='v1.10 웹 공개판 · 2026-12-02';
+const DEF_ITEMS={
+  income:{
+    "1. 사업수입":["1) 장기요양급여수입","2) 본인부담금수입","3) 기타사업수입"],
+    "2. 전입금수입":["1) 법인전입금","2) 설립자 전입금"],
+    "3. 후원금수입":["1) 일반후원금","2) 지정후원금"],
+    "4. 이월금":["1) 전년도 이월금"],
+    "5. 기타수입":["1) 이자수입","2) 잡수입"]
+  },
+  expense:{
+    "1. 인건비":["1) 급여","2) 상여금","3) 퇴직급여충당금","4) 사회보험 사용자부담금"],
+    "2. 관리운영비":["1) 사무비","2) 공공요금","3) 차량유지비","4) 보험료","5) 세금과공과","6) 지급수수료","7) 여비교통비","8) 교육훈련비","9) 기타관리운영비"],
+    "3. 사업비":["1) 급식재료비","2) 프로그램비","3) 치료재료비","4) 소모품비"],
+    "4. 기타지출":["1) 전출금","2) 지급이자","3) 잡지출"]
+  }
+};
+
+function load(){
+  let d=null;
+  try{ d=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  d=d||{};
+  return {accounts:d.accounts||[],slips:d.slips||[],items:d.items||JSON.parse(JSON.stringify(DEF_ITEMS)),biz:d.biz||null,lastBackup:d.lastBackup||null};
+}
+let S=load();
+let VIEW_TYPE='all';
+let LAST_ID=null;
+function persist(){
+  try{ localStorage.setItem(KEY,JSON.stringify(S)); return true; }
+  catch(e){
+    if(e&&e.name==='QuotaExceededError'){ flash('저장 공간이 부족합니다. 첨부 파일을 줄이거나 백업 후 정리하세요.',1); return false; }
+    return true;
+  }
+}
+const MAX_FILE=1.5*1024*1024;
+function readOne(f){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(f); });
+}
+async function readDocs(files,kind){
+  const out=[];
+  for(const f of Array.from(files||[])){
+    if(f.size>MAX_FILE){ flash(`"${f.name}"은(는) 1.5MB를 넘어 저장할 수 없습니다.`,1); return null; }
+    if(!/^(image\/|application\/pdf)/.test(f.type)){ flash(`"${f.name}"은(는) 이미지나 PDF만 첨부할 수 있습니다.`,1); return null; }
+    out.push({kind,name:f.name,mime:f.type,data:await readOne(f)});
+  }
+  return out;
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('ko-KR');
+function krw(n){
+  n=Math.round(Number(n)||0);
+  if(n===0) return '0원';
+  const neg=n<0, a=Math.abs(n);
+  const eok=Math.floor(a/1e8), man=Math.floor((a%1e8)/1e4), cheon=Math.floor((a%1e4)/1000), rest=a%1000;
+  const parts=[];
+  if(eok) parts.push(eok+'억');
+  if(man) parts.push(man+'만');
+  if(cheon) parts.push(cheon+'천');
+  if(rest) parts.push(String(rest));
+  return (neg?'-':'')+parts.join(' ')+'원';
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sum=(list,type)=>list.filter(s=>s.type===type).reduce((t,s)=>t+s.amt,0);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+
+function flash(t,err){
+  const m=$('msg'); if(m){ m.textContent=t; m.style.color=err?'var(--out)':'var(--ok)'; }
+  const tt=$('toast'); tt.textContent=t; tt.style.background=err?'#b42318':'#1d2230'; tt.classList.remove('hide');
+  clearTimeout(flash._t);
+  flash._t=setTimeout(()=>{ if(m) m.textContent=''; tt.classList.add('hide'); },4000);
+}
+function acctLabel(a){ return a?`${a.bank}${a.alias?' ('+a.alias+')':''} ${a.no}`:'(삭제된 통장)'; }
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function show(t){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+t));
+  $('pbar').classList.toggle('hide',!(t==='slips'||t==='summary'));
+  refresh();
+}
+
+/* ---------- input form ---------- */
+function fillInputSelects(){
+  const a=$('f_acct'), cur=a.value;
+  a.innerHTML=S.accounts.length
+    ? S.accounts.map(x=>`<option value="${esc(x.id)}">${esc(acctLabel(x))}</option>`).join('')
+    : '<option value="">통장을 먼저 등록하세요</option>';
+  if(S.accounts.some(x=>x.id===cur)) a.value=cur;
+  fillGwan();
+}
+function fillGwan(){
+  const t=$('f_type').value, g=$('f_gwan'), cur=g.value;
+  const gs=Object.keys(S.items[t]||{});
+  g.innerHTML=gs.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  if(gs.includes(cur)) g.value=cur;
+  fillHang();
+}
+function fillHang(){
+  const t=$('f_type').value, g=$('f_gwan').value, h=$('f_hang'), cur=h.value;
+  const hs=(S.items[t]||{})[g]||[];
+  h.innerHTML=hs.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  if(hs.includes(cur)) h.value=cur;
+}
+$('f_type').onchange=()=>{ fillGwan(); syncTypeUI(); };
+$('f_amt').oninput=()=>{ const v=Math.round(Number($('f_amt').value)); $('f_amt_kr').textContent=v>0?'= '+krw(v):''; };
+document.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{ $('f_type').value=b.dataset.ft; fillGwan(); syncTypeUI(); });
+document.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{ VIEW_TYPE=b.dataset.vt; refresh(); });
+function syncTypeUI(){
+  const t=$('f_type').value;
+  $('f_title').textContent=(t==='income'?'수입결의서':'지출결의서')+' 작성';
+  document.querySelectorAll('[data-ft]').forEach(b=>b.classList.toggle('on',b.dataset.ft===t));
+  document.querySelectorAll('[data-vt]').forEach(b=>b.classList.toggle('on',b.dataset.vt===VIEW_TYPE));
+  const L=S.slips.filter(inPeriod);
+  $('vtCount').textContent=`이 기간: 수입결의서 ${L.filter(s=>s.type==='income').length}건 · 지출결의서 ${L.filter(s=>s.type==='expense').length}건`;
+}
+$('f_gwan').onchange=fillHang;
+$('f_files').onchange=()=>{ const n=$('f_files').files.length; $('f_fname').textContent=n?`${n}개 선택됨`:'선택한 파일 없음'; };
+
+$('f_save').onclick=async()=>{
+  const type=$('f_type').value, date=$('f_date').value, acct=$('f_acct').value;
+  const gwan=$('f_gwan').value, hang=$('f_hang').value, amt=Math.round(Number($('f_amt').value));
+  const desc=$('f_desc').value.trim(), party=$('f_party').value.trim();
+  if(!acct) return flash('통장을 선택하세요. 없으면 설정 탭에서 등록하세요.',1);
+  if(!date) return flash('일자를 입력하세요.',1);
+  if(!(amt>0)) return flash('금액을 입력하세요.',1);
+  if(!hang) return flash('관항목을 선택하세요.',1);
+  const prefix=`${TYPE_LABEL[type]}-${date.slice(0,4)}-`;
+  const used=S.slips.filter(s=>s.no.startsWith(prefix)).map(s=>parseInt(s.no.slice(prefix.length),10)||0);
+  const no=prefix+String((used.length?Math.max(...used):0)+1).padStart(4,'0');
+  const docs=await readDocs($('f_files').files,$('f_kind').value);
+  if(docs===null) return;
+  const id=uid();
+  S.slips.push({id,no,type,date,acct,gwan,hang,amt,desc,party,docs,created:new Date().toISOString()});
+  if(!persist()){ S.slips.pop(); return; }
+  $('f_amt').value=''; $('f_amt_kr').textContent=''; $('f_desc').value=''; $('f_party').value=''; $('f_files').value=''; $('f_fname').textContent='선택한 파일 없음';
+  flash(docs.length?`${no} 결의서가 생성되었습니다 (증빙 ${docs.length}건).`:`${no} 결의서가 생성되었습니다. 증빙은 없습니다.`);
+  VIEW_TYPE=type; LAST_ID=id;
+  periodInit();
+  $('p_unit').value='월';
+  $('p_year').value=String(+date.slice(0,4));
+  $('p_m').value=String(+date.slice(5,7));
+  show('slips');
+};
+
+/* ---------- period ---------- */
+function years(){
+  const ys=new Set([new Date().getFullYear()]);
+  S.slips.forEach(s=>ys.add(+s.date.slice(0,4)));
+  return [...ys].sort((a,b)=>b-a);
+}
+function periodInit(){
+  const ys=years(), cy=$('p_year').value;
+  $('p_year').innerHTML=ys.map(y=>`<option value="${y}">${y}년</option>`).join('');
+  $('p_year').value=ys.includes(+cy)?cy:String(ys[0]);
+  if(!$('p_m').options.length){
+    $('p_m').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join('');
+    $('p_q').innerHTML=[1,2,3,4].map(q=>`<option value="${q}">${q}분기</option>`).join('');
+    const nm=new Date().getMonth()+1;
+    $('p_m').value=nm; $('p_q').value=Math.ceil(nm/3);
+  }
+  $('p_m_wrap').classList.toggle('hide',$('p_unit').value!=='월');
+  $('p_q_wrap').classList.toggle('hide',$('p_unit').value!=='분기');
+}
+function inPeriod(s){
+  const y=+$('p_year').value, u=$('p_unit').value, m=+s.date.slice(5,7);
+  if(+s.date.slice(0,4)!==y) return false;
+  if(u==='분기') return Math.ceil(m/3)===+$('p_q').value;
+  if(u==='월') return m===+$('p_m').value;
+  return true;
+}
+['p_unit','p_year','p_q','p_m'].forEach(id=>$(id).onchange=refresh);
+
+/* ---------- summary ---------- */
+function renderSummary(){
+  const u=$('p_unit').value, y=+$('p_year').value;
+  const L=S.slips.filter(inPeriod);
+  const inc=sum(L,'income'), exp=sum(L,'expense');
+  $('kpi').innerHTML=`<div class="card grid">
+    <div><div class="sub">수입 합계</div><div class="kpi in">${fmt(inc)}원</div><div class="sub">${krw(inc)}</div></div>
+    <div><div class="sub">지출 합계</div><div class="kpi out">${fmt(exp)}원</div><div class="sub">${krw(exp)}</div></div>
+    <div><div class="sub">차액(수입−지출)</div><div class="kpi">${fmt(inc-exp)}원</div><div class="sub">${krw(inc-exp)}</div></div>
+    <div><div class="sub">결의서 건수</div><div class="kpi">${L.length}건</div></div></div>`;
+
+  const map={};
+  L.forEach(s=>{
+    const k=s.type+'|'+s.gwan+'|'+s.hang;
+    map[k]=map[k]||{type:s.type,gwan:s.gwan,hang:s.hang,amt:0,n:0};
+    map[k].amt+=s.amt; map[k].n++;
+  });
+  const rows=Object.values(map).sort((a,b)=>a.type===b.type?(a.gwan+a.hang).localeCompare(b.gwan+b.hang):(a.type==='income'?-1:1));
+  $('sumTbl').innerHTML=`<tr><th>구분</th><th>관</th><th>항</th><th class="n">건수</th><th class="n">금액</th></tr>`+
+    (rows.length?rows.map(r=>`<tr><td class="${r.type==='income'?'in':'out'}">${TYPE_LABEL[r.type]}</td><td>${esc(r.gwan)}</td><td>${esc(r.hang)}</td><td class="n">${r.n}</td><td class="n">${fmt(r.amt)}</td></tr>`).join(''):'<tr><td colspan="5">기간 내 결의서가 없습니다.</td></tr>');
+
+  $('accTbl').innerHTML=`<tr><th>통장</th><th class="n">수입</th><th class="n">지출</th><th class="n">차액</th><th class="n">현재잔액</th></tr>`+
+    (S.accounts.length?S.accounts.map(a=>{
+      const ls=L.filter(s=>s.acct===a.id), i=sum(ls,'income'), e=sum(ls,'expense');
+      return `<tr><td>${esc(acctLabel(a))}</td><td class="n in">${fmt(i)}</td><td class="n out">${fmt(e)}</td><td class="n">${fmt(i-e)}</td><td class="n">${fmt(balance(a))}</td></tr>`;
+    }).join(''):'<tr><td colspan="5">등록된 통장이 없습니다.</td></tr>');
+
+  const agg=f=>{
+    const ls=S.slips.filter(s=>+s.date.slice(0,4)===y && f(+s.date.slice(5,7)));
+    return {i:sum(ls,'income'),e:sum(ls,'expense')};
+  };
+  const line=(label,a)=>`<tr><td>${label}</td><td class="n in">${fmt(a.i)}</td><td class="n out">${fmt(a.e)}</td><td class="n">${fmt(a.i-a.e)}</td></tr>`;
+  const table=(title,body)=>`<div class="card"><b>${title}</b><table style="margin-top:8px"><tr><th>기간</th><th class="n">수입</th><th class="n">지출</th><th class="n">차액</th></tr>${body}</table></div>`;
+  let brk='';
+  if(u==='년'){
+    const months=Array.from({length:12},(_,i)=>line((i+1)+'월',agg(m=>m===i+1))).join('');
+    const quarters=[1,2,3,4].map(q=>line(q+'분기',agg(m=>Math.ceil(m/3)===q))).join('');
+    brk=table(y+'년 월별 추이',months)+table(y+'년 분기별 추이',quarters);
+  }else if(u==='분기'){
+    const q=+$('p_q').value;
+    const months=[1,2,3].map(k=>{const m=(q-1)*3+k;return line(m+'월',agg(x=>x===m));}).join('');
+    brk=table(y+'년 '+q+'분기 월별',months);
+  }else{
+    brk='<div class="sub">월 단위 결의서 내역은 "결의서" 탭에서 확인하세요.</div>';
+  }
+  $('brk').innerHTML=brk;
+}
+
+/* ---------- slips ---------- */
+function currentList(){
+  return S.slips.filter(s=>inPeriod(s)&&(VIEW_TYPE==='all'||s.type===VIEW_TYPE))
+    .sort((a,b)=>b.date.localeCompare(a.date)||b.no.localeCompare(a.no));
+}
+function renderSlips(){
+  const L=currentList();
+  $('slipCount').textContent=L.length+'건';
+  $('slipList').innerHTML=L.length?L.map(slipHTML).join(''):'<div class="card">선택한 기간에 결의서가 없습니다.</div>';
+}
+function slipHTML(s){
+  const a=S.accounts.find(x=>x.id===s.acct);
+  const acctTxt=a?`${esc(a.bank)} ${esc(a.no)}${a.alias?' ('+esc(a.alias)+')':''}`:'(삭제된 통장)';
+  return `<div class="slip ${s.type}${s.id===LAST_ID?' newslip':''}">
+    <div class="row" style="justify-content:space-between"><h3>${TYPE_LABEL[s.type]}결의서 · ${esc(s.no)}</h3><span class="tag">${esc(s.date)}</span></div>
+    <table>
+      <tr><th>통장</th><td>${acctTxt}</td><th>금액</th><td class="n"><b class="${s.type==='income'?'in':'out'}">${fmt(s.amt)}원</b><div class="sub" style="font-weight:700">${krw(s.amt)}</div></td></tr>
+      <tr><th>관</th><td>${esc(s.gwan)}</td><th>항</th><td>${esc(s.hang)}</td></tr>
+      <tr><th>적요</th><td>${esc(s.desc)}</td><th>거래처</th><td>${esc(s.party)}</td></tr>
+    </table>
+    ${evidenceHTML(s)}
+    <div class="sign"><div>작성</div><div>검토</div><div>승인</div></div>
+    <div class="row noprint" style="margin-top:8px">
+      <button class="s" onclick="copySlip('${s.id}')">텍스트 복사</button>
+      <button class="p" onclick="printSlip('${s.id}')">출력 보기</button>
+      <button class="d" data-id="${s.id}" onclick="delSlip(this)">삭제</button>
+    </div>
+  </div>`;
+}
+function evidenceHTML(s){
+  const d=s.docs||[];
+  if(!d.length) return '<div class="row" style="margin-top:8px"><span class="tag">증빙 미첨부</span></div>';
+  return `<div class="sub" style="margin-top:8px">증빙 ${d.length}건</div><div class="row" style="margin-top:4px">`+
+    d.map(x=>`<div class="ev">${x.mime.startsWith('image/')&&x.data.startsWith('data:image/')
+      ? `<img src="${esc(x.data)}" alt="">`
+      : '<div class="ph">PDF</div>'}<div>${esc(x.kind)}</div><div>${esc(x.name)}</div></div>`).join('')+'</div>';
+}
+function printSlip(id){
+  const s=S.slips.find(x=>x.id===id); if(!s) return;
+  const pa=$('printArea');
+  const imgs=(s.docs||[]).filter(x=>x.mime.startsWith('image/')&&x.data.startsWith('data:image/'));
+  const pdfs=(s.docs||[]).filter(x=>x.mime==='application/pdf');
+  let html=slipHTML(s);
+  html+=imgs.map(x=>`<div style="page-break-before:always"><div class="sub">${esc(x.kind)} · ${esc(x.name)}</div><img src="${esc(x.data)}" alt="" style="max-width:100%"></div>`).join('');
+  if(pdfs.length) html+=`<div class="sub" style="margin-top:12px">PDF 증빙: ${pdfs.map(x=>esc(x.name)).join(', ')} (원본 PDF를 함께 보관하세요)</div>`;
+  if(S.biz&&S.biz.data.startsWith('data:image/')) html+=`<div style="page-break-before:always"><div class="sub">고유번호증 (우리 기관)</div><img src="${esc(S.biz.data)}" alt="" style="max-width:100%"></div>`;
+  html+=`<div class="sub" style="margin-top:12px">출력 프로그램 ${APP_VERSION}</div>`;
+  html='<div class="ptool"><button class="p" onclick="window.print()">인쇄 / PDF 저장</button><button class="s" onclick="closePreview()">닫기</button><span class="sub">인쇄 창이 안 열리면 브라우저 메뉴(⋮)에서 인쇄를 선택하세요. PDF 증빙 원본은 따로 출력하세요.</span></div>'+html;
+  pa.innerHTML=html;
+  document.body.classList.add('preview');
+  window.scrollTo(0,0);
+}
+$('print_all').onclick=()=>{
+  const L=currentList();
+  if(!L.length) return flash('이 기간에 출력할 결의서가 없습니다.',1);
+  const u=$('p_unit').value, y=$('p_year').value;
+  const label=u==='년'?y+'년':(u==='분기'?y+'년 '+$('p_q').value+'분기':y+'년 '+$('p_m').value+'월');
+  let html='<div class="ptool"><button class="p" onclick="window.print()">인쇄 / PDF 저장</button><button class="s" onclick="closePreview()">닫기</button><span class="sub">'+esc(label)+' 결의서 '+L.length+'건을 한 번에 인쇄합니다. 증빙 사진과 고유번호증은 결의서별 "출력 보기"에서 인쇄하세요.</span></div>';
+  html+=L.slice().reverse().map(s=>'<div style="page-break-after:always">'+slipHTML(s)+'</div>').join('');
+  html+='<div class="sub">출력 프로그램 '+APP_VERSION+'</div>';
+  $('printArea').innerHTML=html;
+  document.body.classList.add('preview');
+  window.scrollTo(0,0);
+};
+function closePreview(){
+  document.body.classList.remove('preview');
+  $('printArea').innerHTML='';
+}
+function copyText(t){
+  $('copybox').value=t;
+  try{
+    navigator.clipboard.writeText(t).then(()=>flash('클립보드에 복사했습니다.'),()=>flash('복사가 막혔습니다. 위 칸에서 직접 복사하세요.',1));
+  }catch(e){ flash('위 칸에서 직접 복사하세요.',1); }
+}
+function copySlip(id){
+  const s=S.slips.find(x=>x.id===id); if(!s) return;
+  const a=S.accounts.find(x=>x.id===s.acct);
+  copyText([`${TYPE_LABEL[s.type]}결의서`,`결의번호\t${s.no}`,`일자\t${s.date}`,`통장\t${a?a.bank+' '+a.no:'삭제된 통장'}`,`관\t${s.gwan}`,`항\t${s.hang}`,`금액\t${s.amt}`,`적요\t${s.desc}`,`거래처\t${s.party}`].join('\n'));
+}
+function delSlip(btn){
+  const id=btn.dataset.id;
+  if(btn.dataset.armed){ S.slips=S.slips.filter(s=>s.id!==id); persist(); flash('결의서를 삭제했습니다.'); refresh(); return; }
+  btn.dataset.armed=1; btn.textContent='한 번 더 누르면 삭제';
+  setTimeout(()=>{btn.removeAttribute('data-armed');btn.textContent='삭제';},3000);
+}
+
+/* ---------- accounts ---------- */
+function balance(a){ return (+a.open||0)+sum(S.slips.filter(s=>s.acct===a.id),'income')-sum(S.slips.filter(s=>s.acct===a.id),'expense'); }
+function renderAccounts(){
+  $('accList').innerHTML=S.accounts.length?S.accounts.map(a=>`<tr>
+    <td>${esc(a.bank)}</td><td>${esc(a.no)}</td><td>${esc(a.alias)}</td>
+    <td class="n">${fmt(a.open)}</td><td class="n"><b>${fmt(balance(a))}</b></td>
+    <td><button class="d" data-id="${esc(a.id)}" onclick="delAcct(this)">삭제</button></td></tr>`).join('')
+    :'<tr><td colspan="6">등록된 통장이 없습니다.</td></tr>';
+}
+function delAcct(btn){
+  const id=btn.dataset.id;
+  if(S.slips.some(s=>s.acct===id)) return flash('이 통장을 쓴 결의서가 있어 삭제할 수 없습니다.',1);
+  if(btn.dataset.armed){ S.accounts=S.accounts.filter(a=>a.id!==id); persist(); flash('통장을 삭제했습니다.'); refresh(); return; }
+  btn.dataset.armed=1; btn.textContent='한 번 더';
+  setTimeout(()=>{btn.removeAttribute('data-armed');btn.textContent='삭제';},3000);
+}
+$('ac_add').onclick=()=>{
+  const bank=$('ac_bank').value.trim(), no=$('ac_no').value.trim(), alias=$('ac_alias').value.trim();
+  const open=Math.round(Number($('ac_open').value||0));
+  if(!bank||!no) return flash('은행명과 계좌번호를 입력하세요.',1);
+  if(S.accounts.some(a=>a.no===no)) return flash('같은 계좌번호가 이미 있습니다.',1);
+  S.accounts.push({id:uid(),bank,no,alias,open});
+  persist();
+  ['ac_bank','ac_no','ac_alias'].forEach(i=>$(i).value='');
+  $('ac_open').value='0';
+  flash('통장을 등록했습니다.'); refresh();
+};
+
+/* ---------- account items ---------- */
+$('it_json').oninput=()=>{ $('it_json').dataset.dirty=1; };
+function renderItems(){
+  if(!$('it_json').dataset.dirty) $('it_json').value=JSON.stringify(S.items,null,2);
+}
+$('it_save').onclick=()=>{
+  let v;
+  try{ v=JSON.parse($('it_json').value); }catch(e){ return flash('JSON 형식이 올바르지 않습니다: '+e.message,1); }
+  for(const t of ['income','expense']){
+    if(!v[t]||typeof v[t]!=='object') return flash(t+' 항목이 없습니다.',1);
+    for(const g in v[t]) if(!Array.isArray(v[t][g])) return flash(`"${g}"의 값은 배열이어야 합니다.`,1);
+  }
+  S.items=v; persist(); $('it_json').dataset.dirty=''; flash('관항목을 저장했습니다.'); refresh();
+};
+$('it_reset').onclick=()=>{ $('it_json').value=JSON.stringify(DEF_ITEMS,null,2); $('it_json').dataset.dirty=1; flash('기본안을 불러왔습니다. 저장을 눌러야 적용됩니다.'); };
+
+/* ---------- backup ---------- */
+function renderBackup(){ $('bk_out').value=JSON.stringify(S); }
+function backupFileName(){ return `더불어살기_수입지출결의서_백업_${today()}.json`; }
+function downloadBackup(){
+  const t=JSON.stringify(S);
+  const blob=new Blob([t],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=backupFileName(); a.rel='noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  S.lastBackup=today(); persist();
+  $('bk_out').value=t;
+  renderBackupNotice();
+  flash('백업 파일을 저장했습니다. 다운로드 폴더를 확인하세요.');
+}
+$('bk_dl').onclick=downloadBackup;
+$('savebar_dl').onclick=downloadBackup;
+$('bk_file').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ $('bk_in').value=r.result; flash('백업 파일을 읽었습니다. 아래 "불러오기"를 눌러 주세요.'); }; r.readAsText(f);
+};
+$('bk_go').onclick=()=>{
+  let v;
+  try{ v=JSON.parse($('bk_in').value); }catch(e){ return flash('백업 내용이 올바르지 않습니다.',1); }
+  if(!Array.isArray(v.slips)||!Array.isArray(v.accounts)||!v.items) return flash('결의서 백업 형식이 아닙니다.',1);
+  const btn=$('bk_go');
+  if(!btn.dataset.armed){
+    btn.dataset.armed=1; btn.textContent='한 번 더 누르면 현재 데이터를 덮어씁니다';
+    setTimeout(()=>{btn.removeAttribute('data-armed');btn.textContent='불러오기 (현재 데이터 덮어쓰기)';},4000);
+    return;
+  }
+  try{ localStorage.setItem('lt_ledger_before_restore',JSON.stringify(S)); }catch(e){}
+  S={accounts:v.accounts,slips:v.slips,items:v.items,biz:v.biz||null,lastBackup:S.lastBackup||null};
+  persist(); btn.removeAttribute('data-armed'); btn.textContent='불러오기 (현재 데이터 덮어쓰기)';
+  $('bk_in').value=''; $('bk_file').value='';
+  flash('백업을 불러왔습니다.'); refresh();
+};
+
+/* ---------- refresh ---------- */
+function refresh(){
+  periodInit();
+  fillInputSelects();
+  renderSummary();
+  renderSlips();
+  renderAccounts();
+  renderItems();
+  renderBackup();
+  renderBiz();
+  syncTypeUI();
+  renderBackupNotice();
+}
+function renderBiz(){ $('bizInfo').textContent=S.biz?`등록됨: ${S.biz.name}`:'등록된 고유번호증이 없습니다.'; }
+function renderBackupNotice(){
+  const el=$('bkNotice'); if(!el) return;
+  const last=S.lastBackup;
+  const days=last?(Date.now()-new Date(last).getTime())/86400000:Infinity;
+  const need=S.slips.length>0 && days>7;
+  el.classList.toggle('hide',!need);
+  el.textContent=last?`마지막 백업: ${last}. 일주일이 지났으니 위쪽 "백업 파일 저장 (.json)"을 눌러 백업해 주세요.`:'아직 백업한 적이 없습니다. 위쪽 "백업 파일 저장 (.json)"을 눌러 백업해 두세요.';
+}
+$('bk_copy').onclick=()=>{
+  const t=JSON.stringify(S);
+  S.lastBackup=today(); persist();
+  $('bk_out').value=t;
+  try{
+    navigator.clipboard.writeText(t).then(()=>flash('백업을 복사했습니다. 메모장이나 메일에 붙여 보관하세요.'),()=>flash('복사가 막혔습니다. 아래 백업 칸의 내용을 직접 복사하세요.',1));
+  }catch(e){ flash('아래 백업 칸의 내용을 직접 복사하세요.',1); }
+  renderBackupNotice();
+};
+$('biz_file').onchange=async()=>{
+  const files=$('biz_file').files;
+  if(!files||!files.length) return flash('파일을 선택하지 않았습니다.',1);
+  const docs=await readDocs(files,'고유번호증');
+  $('biz_file').value='';
+  if(docs===null) return;
+  if(!docs.length) return flash('등록할 파일을 선택하세요.',1);
+  const prev=S.biz; S.biz=docs[0];
+  if(!persist()){ S.biz=prev; return; }
+  flash('고유번호증을 등록했습니다.'); refresh();
+};
+$('biz_del').onclick=()=>{
+  if(!S.biz) return;
+  const b=$('biz_del');
+  if(b.dataset.armed){ S.biz=null; persist(); b.removeAttribute('data-armed'); b.textContent='삭제'; flash('고유번호증을 삭제했습니다.'); refresh(); return; }
+  b.dataset.armed=1; b.textContent='한 번 더';
+  setTimeout(()=>{b.removeAttribute('data-armed');b.textContent='삭제';},3000);
+};
+
+/* ---------- 앱 안 브라우저 안내 ---------- */
+(function(){
+  const ua=navigator.userAgent||'';
+  const apps=[['KAKAOTALK','카카오톡'],['Instagram','인스타그램'],['FBAN','페이스북'],['FBAV','페이스북'],['Line/','라인'],['NAVER(','네이버 앱'],['DaumApps','다음 앱']];
+  let hit=null;
+  for(const [k,label] of apps){ if(ua.indexOf(k)>-1){ hit=label; break; } }
+  if(!hit) return;
+  const el=$('inappWarn');
+  el.innerHTML=`<p class="t">지금 ${esc(hit)} 안의 화면으로 열려 있습니다</p>
+    <p>앱을 닫거나 창을 정리하면 입력한 내용이 사라질 수 있습니다. 오른쪽 위 <b>⋮</b> 또는 <b>공유</b> → <b>다른 브라우저로 열기(삼성 인터넷·크롬)</b>를 눌러 다시 열어 주세요. 이미 입력한 내용이 있다면 먼저 <b>백업 파일 저장 (.json)</b>을 눌러 두시면, 새 창에서 그 파일을 불러와 그대로 이어 쓸 수 있습니다.</p>`;
+  el.classList.remove('hide');
+})();
+
+$('verTag').textContent=APP_VERSION;
+$('f_date').value=today();
+refresh();
+show('input');
+</script>
+</body>
+</html>
