@@ -190,6 +190,7 @@ footer .fine{font-size:13px;color:#4b5563;line-height:1.65}
 }
 /* ===== 인쇄 (맨 뒤에서 미리보기 규칙보다 우선) ===== */
 @media print{
+  html,body{background:#fff!important}
   body > header,body > nav,body > .savebar,body > main,body > footer,body > #toast{display:none!important}
   body > #printArea{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;width:100%!important;padding:0!important;background:#fff!important}
   #printArea,#printArea *{visibility:visible!important}
