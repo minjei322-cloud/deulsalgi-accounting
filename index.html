@@ -351,7 +351,7 @@ footer .fine{font-size:13px;color:#4b5563;line-height:1.65}
 
   <div class="card">
     <b>백업 · 복원</b>
-    <div class="sub">입력한 결의서·통장·관항목·첨부 파일이 모두 하나의 파일에 담깁니다. 카카오톡 나에게 보내기, 메일, USB 등 안전한 곳에 보관하세요.</div>
+    <div class="sub">입력한 결의서·통장·관항목·첨부 파일이 모두 하나의 파일에 담깁니다. 카카오톡 나에게 보내기, 메일, USB 등 안전한 곳에 보관하세요.<br>전에 Claude 화면에서 쓰던 자료가 있으면 그 화면의 백업 복사 내용을 아래 칸에 붙여넣고 "불러오기"를 누르면 그대로 이어집니다.</div>
     <div class="row" style="margin-top:10px">
       <button class="p" id="bk_dl">백업 파일 저장 (.json)</button>
       <button class="s" id="bk_copy">백업 복사 (클립보드)</button>
@@ -694,7 +694,7 @@ function delSlip(btn){
   const id=btn.dataset.id;
   if(btn.dataset.armed){ S.slips=S.slips.filter(s=>s.id!==id); persist(); flash('결의서를 삭제했습니다.'); refresh(); return; }
   btn.dataset.armed=1; btn.textContent='한 번 더 누르면 삭제';
-  setTimeout(()=>{btn.removeAttribute('data-armed');btn.textContent='삭제';},3000);
+  setTimeout(()=>{btn.removeAttribute('data-armed');btn.textContent='삭제';},5000);
 }
 
 /* ---------- accounts ---------- */
@@ -711,7 +711,7 @@ function delAcct(btn){
   if(S.slips.some(s=>s.acct===id)) return flash('이 통장을 쓴 결의서가 있어 삭제할 수 없습니다.',1);
   if(btn.dataset.armed){ S.accounts=S.accounts.filter(a=>a.id!==id); persist(); flash('통장을 삭제했습니다.'); refresh(); return; }
   btn.dataset.armed=1; btn.textContent='한 번 더';
-  setTimeout(()=>{btn.removeAttribute('data-armed');btn.textContent='삭제';},3000);
+  setTimeout(()=>{btn.removeAttribute('data-armed');btn.textContent='삭제';},5000);
 }
 $('ac_add').onclick=()=>{
   const bank=$('ac_bank').value.trim(), no=$('ac_no').value.trim(), alias=$('ac_alias').value.trim();
@@ -770,7 +770,7 @@ $('bk_go').onclick=()=>{
   const btn=$('bk_go');
   if(!btn.dataset.armed){
     btn.dataset.armed=1; btn.textContent='한 번 더 누르면 현재 데이터를 덮어씁니다';
-    setTimeout(()=>{btn.removeAttribute('data-armed');btn.textContent='불러오기 (현재 데이터 덮어쓰기)';},4000);
+    setTimeout(()=>{btn.removeAttribute('data-armed');btn.textContent='불러오기 (현재 데이터 덮어쓰기)';},7000);
     return;
   }
   try{ localStorage.setItem('lt_ledger_before_restore',JSON.stringify(S)); }catch(e){}
